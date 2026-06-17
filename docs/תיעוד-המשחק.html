@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <title>טריוויה קווסט — תיעוד הפרויקט</title>
+  <style>
+    @page { size: A4; margin: 18mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Rubik", "Heebo", "Assistant", "Arial Hebrew", sans-serif;
+      direction: rtl;
+      font-size: 11.5pt;
+      line-height: 1.75;
+      color: #1f2540;
+      margin: 0;
+    }
+    h1 { font-size: 24pt; margin: 0 0 0.2em; color: #6d5efc; }
+    h2 {
+      font-size: 15pt;
+      margin: 1.4em 0 0.5em;
+      padding-block-end: 0.2em;
+      border-block-end: 2px solid #ece8fd;
+      color: #4c3fd0;
+    }
+    h3 { font-size: 12.5pt; margin: 1em 0 0.3em; color: #1f2540; }
+    p { margin: 0.4em 0; }
+    .subtitle { color: #6b7390; font-size: 12pt; margin-block-end: 0.2em; }
+    .meta { color: #8089a6; font-size: 10pt; }
+    ul, ol { margin: 0.4em 0; padding-inline-start: 1.3em; }
+    li { margin-block-end: 0.25em; }
+    code, .mono {
+      font-family: "Consolas", "Courier New", monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+      background: #f5f3ff;
+      padding: 0.05em 0.35em;
+      border-radius: 4px;
+      font-size: 0.92em;
+    }
+    pre {
+      background: #f5f3ff;
+      border: 1px solid #e6e1fb;
+      border-inline-start: 5px solid #6d5efc;
+      border-radius: 8px;
+      padding: 12px 14px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      text-align: start;
+      overflow-x: auto;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 9.5pt;
+      line-height: 1.5;
+    }
+    .num { direction: ltr; unicode-bidi: isolate; }
+    table { width: 100%; border-collapse: collapse; margin-block: 0.9em; }
+    th, td { border: 1px solid #ddd6f7; padding: 7px 11px; text-align: start; vertical-align: top; }
+    th { background: #f0edff; font-weight: 700; }
+    .card {
+      background: #faf7ff;
+      border: 1px solid #ece8fd;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-block: 0.7em;
+    }
+    .lead {
+      background: linear-gradient(160deg, #f5f3ff, #fdf4ff);
+      border: 1px solid #e6e1fb;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .tag {
+      display: inline-block;
+      background: #ede9fe;
+      color: #4c3fd0;
+      border-radius: 999px;
+      padding: 1px 10px;
+      font-size: 9.5pt;
+      font-weight: 600;
+    }
+    hr { border: none; border-block-start: 1px solid #ece8fd; margin: 1.5em 0; }
+    footer { margin-block-start: 2em; color: #8089a6; font-size: 9.5pt; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <h1>🧠 טריוויה קווסט</h1>
+  <p class="subtitle">תיעוד פרויקט — משחק טריוויה אינטראקטיבי בעברית</p>
+  <p class="meta">מסמך זה מתאר את מבנה המשחק, תכונותיו ואופן ההפעלה וההרחבה שלו.</p>
+
+  <div class="lead">
+    <p><strong>טריוויה קווסט</strong> הוא משחק טריוויה מבוסס-דפדפן, כתוב כולו ב-HTML, CSS
+    ו-JavaScript טהורים (מודולי ES) — <strong>ללא תלויות חיצוניות וללא שלב בנייה</strong>.
+    המשחק תומך באופן מלא בעברית ובכיווניות מימין-לשמאל (RTL), נגיש למקלדת ולקוראי מסך,
+    ומציע ארבע קטגוריות, שלוש רמות קושי, בחירת קטגוריות מרובות, שני מצבי משחק
+    ומעקב סטטיסטיקות זמן.</p>
+  </div>
+
+  <h2>סקירה כללית</h2>
+  <p>המשחק מורכב מסדרת מסכים המתחלפים זה בזה (ללא טעינת עמוד מחדש). השחקן בוחר נושאים
+  ורמת קושי, בוחר מצב משחק, עונה על שאלות רב-ברירה אחת בכל פעם, מקבל משוב מיידי והסבר,
+  ולבסוף צופה בתוצאות ובסטטיסטיקות. ניתן לשחק שוב או לבחור קטגוריות חדשות.</p>
+
+  <h3>תכונות עיקריות</h3>
+  <ul>
+    <li>מסך פתיחה עם הוראות וכפתור התחלה.</li>
+    <li>בחירת קטגוריות מרובות, כולל אפשרות «כל הקטגוריות».</li>
+    <li>שלוש רמות קושי המסננות את מאגר השאלות.</li>
+    <li>שני מצבי משחק: קלאסי ומרוץ נגד השעון.</li>
+    <li>משוב מיידי, הסבר לכל תשובה, והרחבת למידה «📚 למידע נוסף».</li>
+    <li>מעקב ניקוד, מחוון התקדמות וסטטיסטיקות זמן בסיום.</li>
+    <li>נגישות מלאה ותמיכת RTL לאורך כל הממשק.</li>
+  </ul>
+
+  <h2>זרימת המסכים</h2>
+  <ol>
+    <li><strong>מסך פתיחה</strong> — כותרת המשחק, הסבר «איך משחקים» וכפתור «התחילו לשחק».</li>
+    <li><strong>בחירת קטגוריות</strong> — כרטיסים לבחירה מרובה (בינה מלאכותית, ספורט,
+      סרטים וטלוויזיה, היסטוריה), מונה הקטגוריות שנבחרו, כפתור «כל הקטגוריות»,
+      וכפתור «המשך» (מושבת עד שנבחרת קטגוריה אחת לפחות).</li>
+    <li><strong>בחירת רמת קושי</strong> — קל / בינוני / קשה, עם הצגת הקטגוריות שנבחרו
+      ואפשרות לחזור לבחירת הקטגוריות.</li>
+    <li><strong>בחירת מצב משחק</strong> — מצב קלאסי או מרוץ נגד השעון.</li>
+    <li><strong>מסך השאלה</strong> — שאלה אחת בכל פעם, ארבע אפשרויות, מחוון התקדמות,
+      ניקוד רץ, ובמצב מתוזמן גם טיימר. לאחר התשובה מוצגים משוב, הסבר וכפתור «למידע נוסף».</li>
+    <li><strong>מסך תוצאות</strong> — ניקוד, מספר תשובות נכונות, אחוז הצלחה, הודעת ביצועים,
+      וסטטיסטיקות זמן. כפתורי «שחקו שוב» ו«בחרו קטגוריה אחרת».</li>
+  </ol>
+
+  <h2>קטגוריות ורמות קושי</h2>
+  <p>המשחק כולל <span class="num">4</span> קטגוריות ו-<span class="num">3</span> רמות קושי.
+  לכל צירוף של קטגוריה ורמת קושי יש <span class="num">5</span> שאלות — בסך הכול
+  <span class="num">60</span> שאלות (<span class="num">15</span> לכל קטגוריה).</p>
+  <table>
+    <thead>
+      <tr><th>קטגוריה</th><th>סמל</th><th>רמות קושי</th><th>שאלות לקטגוריה</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>בינה מלאכותית</td><td>🤖</td><td>קל · בינוני · קשה</td><td class="num">15</td></tr>
+      <tr><td>ספורט</td><td>🏅</td><td>קל · בינוני · קשה</td><td class="num">15</td></tr>
+      <tr><td>סרטים וטלוויזיה</td><td>🎬</td><td>קל · בינוני · קשה</td><td class="num">15</td></tr>
+      <tr><td>היסטוריה</td><td>🏛️</td><td>קל · בינוני · קשה</td><td class="num">15</td></tr>
+    </tbody>
+  </table>
+  <p>בחירת רמת קושי מסננת את השאלות: לדוגמה, בחירה בקטגוריות «בינה מלאכותית» ו«היסטוריה»
+  ברמת «בינוני» תבנה מאגר של <span class="num">10</span> שאלות בינוניות משתי הקטגוריות,
+  ותערבב אותן לפני תחילת המשחק.</p>
+
+  <h2>מצבי משחק</h2>
+  <div class="card">
+    <p><span class="tag">🎯 מצב קלאסי</span></p>
+    <p>ללא הגבלת זמן. השחקן עונה בקצב שלו — בדיוק כמו המשחק הבסיסי.</p>
+  </div>
+  <div class="card">
+    <p><span class="tag">⏱️ מרוץ נגד השעון</span></p>
+    <p>לכל שאלה ספירה לאחור של <span class="num">15</span> שניות, עם טיימר חזותי ברור
+    (מספר ופס מתכווץ) שהופך לאדום ופועם ב-<span class="num">5</span> השניות האחרונות.
+    אם הזמן נגמר: השאלה ננעלת, מסומנת כשגויה, התשובה הנכונה וההסבר מוצגים, וניתן להמשיך
+    לשאלה הבאה. הניקוד אינו מושפע מעבר לסימון התשובה כשגויה.</p>
+  </div>
+
+  <h2>הרחבת הלמידה — «📚 למידע נוסף»</h2>
+  <p>לאחר כל תשובה, אם לשאלה יש תוכן לימודי, מופיע כפתור «📚 למידע נוסף». לחיצה עליו פותחת
+  פאנל הרחבה עם כותרת וטקסט קצר (2–4 משפטים) המספק רקע או הקשר על הנושא, והופך את המשחק
+  גם לכלי לימודי. הפאנל נגיש (<span class="mono">aria-expanded</span>), ניתן לפתיחה
+  ולסגירה, ואם לשאלה אין תוכן לימודי — הכפתור פשוט אינו מוצג.</p>
+
+  <h2>סטטיסטיקות זמן</h2>
+  <p>המשחק מודד את זמן התגובה לכל שאלה — מרגע הצגתה ועד שליחת התשובה. במצב מתוזמן, אם
+  הזמן נגמר, זמן התגובה נרשם כ-<span class="num">15</span> שניות. בסיום המשחק מוצגות:</p>
+  <ul>
+    <li><strong>זמן כולל</strong> — סכום זמני התגובה לכל השאלות.</li>
+    <li><strong>זמן תגובה ממוצע</strong> — הזמן הכולל חלקי מספר השאלות.</li>
+    <li><strong>התשובה המהירה</strong> — זמן התגובה הקצר ביותר.</li>
+    <li><strong>התשובה האיטית</strong> — זמן התגובה הארוך ביותר.</li>
+  </ul>
+  <p>הסטטיסטיקות עובדות בשני המצבים, קלאסי ומתוזמן כאחד.</p>
+
+  <h2>נגישות</h2>
+  <ul>
+    <li>כל הפקדים הם כפתורים מקוריים (<span class="mono">&lt;button&gt;</span>) — ניווט מלא
+      במקלדת באמצעות Tab ו-Enter/Space.</li>
+    <li>המיקוד עובר לכותרת המסך בכל מעבר, כך שמשתמשי מקלדת וקוראי מסך לא «הולכים לאיבוד».</li>
+    <li>מצב מיקוד נראה לעין (<span class="mono">:focus-visible</span>) וקישור «דלגו לתוכן».</li>
+    <li>כותרות סמנטיות, ואזורי <span class="mono">aria-live</span> להכרזת המשוב.</li>
+    <li>אין הסתמכות על צבע בלבד: נכון/שגוי מסומנים בסמל (✓ / ✗) <em>וגם</em> בטקסט וגם בצבע.</li>
+    <li>כיבוד העדפת <span class="mono">prefers-reduced-motion</span> לצמצום אנימציות.</li>
+  </ul>
+
+  <h2>הפעלת המשחק</h2>
+  <p>מאחר שהמשחק משתמש במודולי ES, יש להגישו דרך שרת HTTP — פתיחה ישירה של הקובץ
+  באמצעות <span class="mono">file://</span> תיחסם על ידי הדפדפן. מתוך תיקיית
+  <span class="mono">trivia-game/</span> הריצו אחת מהאפשרויות:</p>
+  <pre>python -m http.server 8000
+# ואז פתחו בדפדפן:  http://localhost:8000</pre>
+  <p>לחלופין, ניתן להשתמש בתוסף «Live Server» של VS Code על הקובץ
+  <span class="mono">index.html</span>. גופן Rubik נטען מהאינטרנט; ללא חיבור, המערכת
+  נופלת חזרה לגופני המערכת.</p>
+
+  <h2>הוספת שאלות חדשות</h2>
+  <p>השאלות מוגדרות במערך <span class="mono">QUESTIONS</span> שבקובץ
+  <span class="mono">js/data/questions.js</span>. כדי להוסיף שאלה, הוסיפו אובייקט במבנה הבא
+  (השדה <span class="mono">learnMore</span> אופציונלי — בלעדיו פשוט לא יוצג כפתור «למידע נוסף»):</p>
+  <pre>{
+  id: "history-hard-06",
+  category: "history",        // ai | sports | movies | history
+  difficulty: "hard",         // easy | medium | hard
+  question: "טקסט השאלה בעברית?",
+  choices: ["אפשרות א", "אפשרות ב", "אפשרות ג", "אפשרות ד"],
+  correctIndex: 1,            // אינדקס התשובה הנכונה (0-3)
+  explanation: "הסבר קצר לתשובה הנכונה.",
+  learnMore: {                // אופציונלי
+    title: "כותרת קצרה",
+    text: "2-4 משפטים עם רקע לימודי על הנושא."
+  }
+}</pre>
+  <p>המונים בכרטיסי הקטגוריות והקושי מתעדכנים אוטומטית. שמרו על שדות
+  <span class="mono">id</span> ייחודיים ועל <span class="num">4</span> אפשרויות בכל שאלה.</p>
+
+  <h2>מבנה הפרויקט</h2>
+  <table>
+    <thead><tr><th>קובץ</th><th>תפקיד</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">index.html</td><td>מבנה כל המסכים (HTML סמנטי).</td></tr>
+      <tr><td class="mono">css/styles.css</td><td>עיצוב, מצבי מיקוד, טיימר, RTL.</td></tr>
+      <tr><td class="mono">js/state.js</td><td>מצב המשחק (מקור אמת יחיד) וקבועים.</td></tr>
+      <tr><td class="mono">js/quiz.js</td><td>חוקי המשחק: סינון, ערבוב, ניקוד, סטטיסטיקות.</td></tr>
+      <tr><td class="mono">js/ui.js</td><td>רינדור ה-DOM והחלפת מסכים.</td></tr>
+      <tr><td class="mono">js/main.js</td><td>חיבור אירועים, ניהול הטיימר וזרימת המשחק.</td></tr>
+      <tr><td class="mono">js/data/questions.js</td><td>מאגר השאלות והמטא-נתונים.</td></tr>
+    </tbody>
+  </table>
+
+  <hr />
+  <footer>טריוויה קווסט · תיעוד פרויקט · נוצר אוטומטית עבור גרסת ה-RTL בעברית</footer>
+
+</body>
+</html>
