@@ -1,0 +1,24 @@
+# This is a dependency-free, build-free vanilla HTML/CSS/JS project.
+# There is intentionally no node_modules, build output, or package manager.
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs / temp
+*.log
+*.tmp
+
+# Optional dependencies (kept out in case tooling is ever added locally)
+node_modules/
+.pnpm-store/
+dist/
+build/
+
+# Note: generated documentation under docs/ (HTML + PDF) IS tracked on purpose.

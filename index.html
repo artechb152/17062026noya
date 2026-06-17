@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>טריוויה קווסט — משחק טריוויה אינטראקטיבי</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
+
+  <div class="bg-decor" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+  </div>
+
+  <header class="app-header">
+    <p class="brand" aria-hidden="true"><span class="brand-mark">🧠</span> טריוויה קווסט</p>
+  </header>
+
+  <main id="main" class="app-main">
+
+    <!-- ───────────── Welcome screen ───────────── -->
+    <section id="screen-welcome" class="screen card hero" aria-labelledby="welcome-title">
+      <div class="hero-badge" aria-hidden="true">🎯</div>
+      <h1 id="welcome-title">טריוויה קווסט</h1>
+      <p class="lead">בחנו את הידע שלכם בתחומי בינה מלאכותית, ספורט, סרטים וטלוויזיה, והיסטוריה.</p>
+
+      <h2 class="subhead">איך משחקים</h2>
+      <ol class="instructions">
+        <li>בוחרים קטגוריה ואז רמת קושי.</li>
+        <li>עונים על שאלת רב-ברירה אחת בכל פעם.</li>
+        <li>מקבלים משוב מיידי והסבר אחרי כל תשובה.</li>
+        <li>צוברים נקודה אחת על כל תשובה נכונה, וצופים בניקוד הסופי ובאחוז ההצלחה.</li>
+      </ol>
+
+      <button id="btn-start" class="btn btn-primary btn-lg" type="button">התחילו לשחק</button>
+    </section>
+
+    <!-- ───────────── Category selection ───────────── -->
+    <section id="screen-category" class="screen" aria-labelledby="category-title" hidden>
+      <h1 id="category-title">בחרו קטגוריות</h1>
+      <p class="lead">בחרו נושא אחד או יותר כדי להתחיל.</p>
+      <div class="category-toolbar">
+        <button id="btn-all-categories" class="btn btn-ghost" type="button" aria-pressed="false">כל הקטגוריות</button>
+        <p id="category-count" class="category-count" role="status" aria-live="polite">לא נבחרו קטגוריות</p>
+      </div>
+      <ul id="category-list" class="card-grid" role="list">
+        <!-- multi-select category buttons injected by ui.js -->
+      </ul>
+      <button id="btn-start-quiz" class="btn btn-primary" type="button" disabled>המשך</button>
+    </section>
+
+    <!-- ───────────── Difficulty selection ───────────── -->
+    <section id="screen-difficulty" class="screen" aria-labelledby="difficulty-title" hidden>
+      <h1 id="difficulty-title">בחרו רמת קושי</h1>
+      <p class="lead">קטגוריות: <strong id="difficulty-category-name">—</strong></p>
+      <ul id="difficulty-list" class="card-grid card-grid-3" role="list">
+        <!-- difficulty buttons injected by ui.js -->
+      </ul>
+      <button id="btn-back-to-category" class="btn btn-ghost btn-back" type="button">חזרה לקטגוריות</button>
+    </section>
+
+    <!-- ───────────── Game mode selection ───────────── -->
+    <section id="screen-mode" class="screen" aria-labelledby="mode-title" hidden>
+      <h1 id="mode-title">בחרו מצב משחק</h1>
+      <p class="lead">איך תרצו לשחק?</p>
+      <ul class="card-grid" role="list">
+        <li>
+          <button id="btn-mode-classic" class="choice-card mode-card mode-classic" type="button">
+            <span class="icon" aria-hidden="true">🎯</span>
+            <span class="label">מצב קלאסי
+              <span class="meta">ללא הגבלת זמן — שחקו בקצב שלכם.</span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button id="btn-mode-timed" class="choice-card mode-card mode-timed" type="button">
+            <span class="icon" aria-hidden="true">⏱️</span>
+            <span class="label">מרוץ נגד השעון
+              <span class="meta">15 שניות לכל שאלה. אם הזמן נגמר, השאלה נחשבת כשגויה.</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+      <button id="btn-back-to-difficulty" class="btn btn-ghost btn-back" type="button">חזרה לרמת הקושי</button>
+    </section>
+
+    <!-- ───────────── Quiz / Question ───────────── -->
+    <section id="screen-quiz" class="screen card" aria-labelledby="quiz-title" hidden>
+      <h1 id="quiz-title" class="visually-hidden">משחק בעיצומו</h1>
+
+      <div class="quiz-status">
+        <p id="progress-text" class="progress-text">שאלה 1 מתוך 5</p>
+        <p id="score-text" class="score-text">ניקוד: 0</p>
+      </div>
+      <progress id="progress-bar" class="progress-bar" value="0" max="5"
+                aria-label="התקדמות במשחק"></progress>
+
+      <!-- Countdown timer (shown only in Timed mode) -->
+      <div id="timer" class="timer" role="timer" aria-label="זמן נותר לשאלה" hidden>
+        <div class="timer-head">
+          <span class="timer-label">זמן נותר</span>
+          <span id="timer-value" class="timer-value">15</span>
+        </div>
+        <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
+      </div>
+
+      <h2 id="question-text" class="question-text">השאלה תופיע כאן</h2>
+
+      <ul id="answer-list" class="answer-list" role="list">
+        <!-- answer buttons injected by ui.js -->
+      </ul>
+
+      <!-- Feedback is announced to screen readers when it appears -->
+      <div id="feedback" class="feedback" role="status" aria-live="polite" hidden>
+        <p id="feedback-result" class="feedback-result"></p>
+        <p id="feedback-explanation" class="feedback-explanation"></p>
+      </div>
+
+      <!-- Optional learning expansion (disclosure), shown only when the question has learnMore -->
+      <div id="learn-more" class="learn-more" hidden>
+        <button id="btn-learn-more" class="learn-more-toggle" type="button"
+                aria-expanded="false" aria-controls="learn-more-panel">
+          <span aria-hidden="true">📚</span> למידע נוסף
+        </button>
+        <div id="learn-more-panel" class="learn-more-panel" role="region"
+             aria-labelledby="btn-learn-more" hidden>
+          <h3 id="learn-more-title" class="learn-more-title"></h3>
+          <p id="learn-more-text" class="learn-more-text"></p>
+        </div>
+      </div>
+
+      <button id="btn-next" class="btn btn-primary" type="button" hidden>השאלה הבאה</button>
+    </section>
+
+    <!-- ───────────── Results ───────────── -->
+    <section id="screen-results" class="screen card hero" aria-labelledby="results-title" hidden>
+      <div class="hero-badge" aria-hidden="true">🏆</div>
+      <h1 id="results-title">התוצאות שלכם</h1>
+      <p id="results-message" class="results-message">הודעת ביצועים</p>
+
+      <dl class="results-stats">
+        <div class="stat">
+          <dt>ניקוד</dt>
+          <dd id="results-score">0</dd>
+        </div>
+        <div class="stat">
+          <dt>תשובות נכונות</dt>
+          <dd id="results-correct">0 מתוך 0</dd>
+        </div>
+        <div class="stat">
+          <dt>אחוז הצלחה</dt>
+          <dd id="results-rate">0%</dd>
+        </div>
+      </dl>
+
+      <h2 class="subhead stats-title">סטטיסטיקת ביצועים</h2>
+      <dl class="results-stats perf-stats">
+        <div class="stat perf-stat">
+          <dt><span class="stat-icon" aria-hidden="true">⏱️</span> זמן כולל</dt>
+          <dd id="stat-total">—</dd>
+        </div>
+        <div class="stat perf-stat">
+          <dt><span class="stat-icon" aria-hidden="true">⚡</span> זמן תגובה ממוצע</dt>
+          <dd id="stat-average">—</dd>
+        </div>
+        <div class="stat perf-stat">
+          <dt><span class="stat-icon" aria-hidden="true">🚀</span> התשובה המהירה</dt>
+          <dd id="stat-fastest">—</dd>
+        </div>
+        <div class="stat perf-stat">
+          <dt><span class="stat-icon" aria-hidden="true">🐢</span> התשובה האיטית</dt>
+          <dd id="stat-slowest">—</dd>
+        </div>
+      </dl>
+
+      <div class="results-actions">
+        <button id="btn-play-again" class="btn btn-primary" type="button">שחקו שוב</button>
+        <button id="btn-change-category" class="btn btn-ghost" type="button">בחרו קטגוריה אחרת</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
