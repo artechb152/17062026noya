@@ -1,6 +1,6 @@
 // Entry point: wires events to state mutators and re-renders the right screen.
 
-import { state, resetAll, resetRound } from "./state.js";
+import { state, resetAll, resetRound, MODES } from "./state.js";
 import { CATEGORIES } from "./data/questions.js";
 import {
   startRound,
@@ -57,7 +57,7 @@ function stopTimer() {
 function presentQuestion() {
   renderQuestion(handleAnswer);
   questionStartedAt = performance.now(); // start timing when the question is shown
-  if (state.selectedMode === "timed") startTimer();
+  if (state.selectedMode === MODES.TIMED) startTimer();
   else hideTimer();
 }
 
@@ -157,8 +157,8 @@ $("btn-all-categories").addEventListener("click", toggleAllCategories);
 $("btn-start-quiz").addEventListener("click", goToDifficulty);
 $("btn-back-to-category").addEventListener("click", goToCategory);
 $("btn-back-to-difficulty").addEventListener("click", goBackToDifficulty);
-$("btn-mode-classic").addEventListener("click", () => selectMode("classic"));
-$("btn-mode-timed").addEventListener("click", () => selectMode("timed"));
+$("btn-mode-classic").addEventListener("click", () => selectMode(MODES.CLASSIC));
+$("btn-mode-timed").addEventListener("click", () => selectMode(MODES.TIMED));
 $("btn-learn-more").addEventListener("click", toggleLearnMore);
 $("btn-next").addEventListener("click", handleNext);
 $("btn-play-again").addEventListener("click", playAgain);

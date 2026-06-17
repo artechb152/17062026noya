@@ -3,7 +3,12 @@
 import { QUESTIONS } from "./data/questions.js";
 import { state, resetRound } from "./state.js";
 
-// Fisher–Yates shuffle (returns a new array; does not mutate input).
+/**
+ * Fisher–Yates shuffle.
+ * @template T
+ * @param {T[]} arr - Input array (not mutated).
+ * @returns {T[]} A new, shuffled array.
+ */
 function shuffle(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -13,13 +18,21 @@ function shuffle(arr) {
   return a;
 }
 
-// How many questions exist for a category (across all difficulties)?
+/**
+ * Count questions in a category across all difficulties.
+ * @param {string} categoryId
+ * @returns {number}
+ */
 export function countForCategory(categoryId) {
   return QUESTIONS.filter((q) => q.category === categoryId).length;
 }
 
-// How many questions exist across the given categories for a difficulty?
-// Accepts a single category id or an array of category ids.
+/**
+ * Count questions across one or more categories at a given difficulty.
+ * @param {string|string[]} categoryIds - A category id or array of ids.
+ * @param {string} difficultyId
+ * @returns {number}
+ */
 export function countForRound(categoryIds, difficultyId) {
   const ids = Array.isArray(categoryIds) ? categoryIds : [categoryIds];
   return QUESTIONS.filter(
@@ -27,8 +40,11 @@ export function countForRound(categoryIds, difficultyId) {
   ).length;
 }
 
-// Build a fresh round by pooling all selected categories at the chosen
-// difficulty, then shuffling. Returns the question count.
+/**
+ * Build a fresh round by pooling all selected categories at the chosen
+ * difficulty, then shuffling.
+ * @returns {number} The number of questions in the new round.
+ */
 export function startRound() {
   resetRound();
   const pool = QUESTIONS.filter(
@@ -40,16 +56,22 @@ export function startRound() {
   return state.questions.length;
 }
 
+/** @returns {object|null} The current question object, or null if none. */
 export function currentQuestion() {
   return state.questions[state.currentIndex] || null;
 }
 
+/** @returns {boolean} True when the current question is the last in the round. */
 export function isLastQuestion() {
   return state.currentIndex >= state.questions.length - 1;
 }
 
-// Record an answer for the current question. Returns whether it was correct.
-// responseMs is the time taken to answer (stored for statistics).
+/**
+ * Record an answer for the current question and update the score if correct.
+ * @param {number} chosenIndex - Index of the chosen answer.
+ * @param {number} [responseMs=0] - Time taken to answer, for statistics.
+ * @returns {boolean|null} Whether the answer was correct, or null if already answered.
+ */
 export function answerQuestion(chosenIndex, responseMs = 0) {
   if (state.answered) return null;
   const q = currentQuestion();
@@ -60,9 +82,12 @@ export function answerQuestion(chosenIndex, responseMs = 0) {
   return correct;
 }
 
-// Time ran out on the current question (Timed mode): lock it and record it as
-// incorrect. Does not affect the score. responseMs is recorded for statistics
-// (the full time limit). Returns false, or null if already answered.
+/**
+ * Time ran out on the current question (Timed mode): lock it and record it as
+ * incorrect. Does not affect the score.
+ * @param {number} [responseMs=0] - Recorded response time (the full time limit).
+ * @returns {false|null} False, or null if the question was already answered.
+ */
 export function timeoutQuestion(responseMs = 0) {
   if (state.answered) return null;
   const q = currentQuestion();
@@ -71,7 +96,10 @@ export function timeoutQuestion(responseMs = 0) {
   return false;
 }
 
-// Advance to the next question. Returns true if a question remains, false if done.
+/**
+ * Advance to the next question.
+ * @returns {boolean} True if a question remains, false if the round is done.
+ */
 export function nextQuestion() {
   if (isLastQuestion()) return false;
   state.currentIndex += 1;
@@ -79,7 +107,10 @@ export function nextQuestion() {
   return true;
 }
 
-// Compute final results for the results screen.
+/**
+ * Compute final results for the results screen.
+ * @returns {{total:number, correct:number, rate:number, message:string}}
+ */
 export function getResults() {
   const total = state.questions.length;
   const correct = state.score;
@@ -87,7 +118,10 @@ export function getResults() {
   return { total, correct, rate, message: performanceMessage(rate) };
 }
 
-// Compute timing statistics across all answered questions (values in ms).
+/**
+ * Compute timing statistics across all answered questions.
+ * @returns {{totalMs:number, averageMs:number, fastestMs:number, slowestMs:number}}
+ */
 export function getStats() {
   const times = state.answers.map((a) => a.responseMs || 0);
   const count = times.length;
@@ -100,6 +134,11 @@ export function getStats() {
   };
 }
 
+/**
+ * Pick an encouraging Hebrew message based on the success rate.
+ * @param {number} rate - Success percentage (0–100).
+ * @returns {string}
+ */
 function performanceMessage(rate) {
   if (rate >= 90) return "מצוין! אתם אלופי הטריוויה. 🏆";
   if (rate >= 70) return "כל הכבוד! ידע מרשים ביותר. 🎉";
