@@ -1,5 +1,16 @@
-# This is a dependency-free, build-free vanilla HTML/CSS/JS project.
-# There is intentionally no node_modules, build output, or package manager.
+# Full-stack TypeScript project (client = React+Vite+TS, server = Express+Mongoose+TS).
+# The legacy/ folder holds the original vanilla HTML/CSS/JS app for reference.
+
+# Dependencies & build output (recursive — covers client/ and server/)
+node_modules/
+.pnpm-store/
+dist/
+build/
+
+# Environment / secrets — never commit connection strings (covers any depth)
+.env
+.env.local
+*.local
 
 # OS / editor cruft
 .DS_Store
@@ -15,10 +26,5 @@ desktop.ini
 *.log
 *.tmp
 
-# Optional dependencies (kept out in case tooling is ever added locally)
-node_modules/
-.pnpm-store/
-dist/
-build/
-
 # Note: generated documentation under docs/ (HTML + PDF) IS tracked on purpose.
+# Note: client/.env (VITE_API_URL only, no secret) is intentionally allowed via its own value.

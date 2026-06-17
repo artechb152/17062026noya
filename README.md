@@ -1,84 +1,79 @@
-# Trivia Quest 🧠
+# טריוויה קווסט — Full-Stack (React + Vite + TS + MongoDB)
 
-An interactive, browser-based trivia game built with vanilla HTML, CSS, and JavaScript
-(ES modules) — no build step, no dependencies.
+Hebrew RTL trivia game, migrated from the original vanilla HTML/CSS/JS app to a
+TypeScript full stack:
 
-## Features
+- **client/** — React + Vite + TypeScript (the game UI). Fetches the question bank from the API.
+- **server/** — Node + Express + Mongoose + TypeScript. Stores the questions in MongoDB
+  (Atlas) and serves them via a REST API.
+- **legacy/** — the original vanilla app, kept for reference (not used at runtime).
+- **docs/** — Hebrew RTL project documentation (HTML + PDF).
 
-- **Welcome screen** with title, instructions, and a Start button.
-- **4 categories:** AI, Sports, Movies & TV, History.
-- **15 questions per category** (5 each at Easy / Medium / Hard) — 60 total.
-- **Category → difficulty selection** before play. Difficulty *filters* the question set.
-- **One question at a time**, 4 answer choices each.
-- **Immediate feedback** after every answer, with an explanation of the correct answer.
-- **Score tracking** and a **progress indicator** (text + visual bar).
-- **Results screen:** score, correct count, success rate %, and a performance message.
-- **Play again** (same selection, reshuffled) and **Choose another category**.
-- **Accessible:** keyboard navigation, visible focus, semantic headings, live feedback
-  announcements, and no color-only indicators.
+Everything is preserved from the original: Hebrew/RTL, accessibility (keyboard nav, focus,
+`aria-live`, no color-only cues), the 4 categories × 3 difficulties, multi-category select,
+Classic / Timed modes, the 15s countdown, timing statistics, and the “📚 למידע נוסף” panels.
 
-## How to run
+---
 
-ES modules require the page to be served over HTTP (opening the file directly via
-`file://` will be blocked by the browser). Pick one:
+## Prerequisites
+- Node.js (tested on v24) and npm.
+- A **MongoDB Atlas** connection string (free tier is fine).
 
+## Setup
+
+### 1. Server
 ```bash
-# From inside the trivia-game/ folder:
-python -m http.server 8000
-# then open http://localhost:8000
+cd server
+npm install
+# create server/.env (or copy .env.example) and paste your Atlas URI:
+#   MONGO_URI=mongodb+srv://USER:PASS@cluster0.xxxxx.mongodb.net/trivia?retryWrites=true&w=majority
+npm run seed     # one-time: loads the 60 questions into MongoDB
+npm run dev      # starts the API on http://127.0.0.1:3000
 ```
 
-Or use the **VS Code "Live Server"** extension → "Open with Live Server" on `index.html`.
-
-## Project structure
-
+### 2. Client (separate terminal)
+```bash
+cd client
+npm install
+npm run dev      # starts the app on http://127.0.0.1:5173
 ```
-trivia-game/
-├── index.html            # all screen sections, semantic markup
-├── css/styles.css        # layout, focus states, feedback styling, theme tokens
-├── js/
-│   ├── main.js           # entry: wires events → state mutators → render
-│   ├── state.js          # single source-of-truth state object + reset helpers
-│   ├── quiz.js           # rules: filtering, shuffling, scoring, results
-│   ├── ui.js             # DOM rendering + screen switching
-│   └── data/questions.js # CATEGORIES, DIFFICULTIES, QUESTIONS[]
-└── README.md
-```
+Open **http://127.0.0.1:5173**. The client proxies `/api` → `http://127.0.0.1:3000`, so no
+CORS setup is needed in dev.
 
-### Architecture
-- `state.js` owns the data, `quiz.js` owns the rules, `ui.js` owns the DOM, `main.js`
-  wires them together. Flow is one-directional: an event mutates state, then a render
-  function reads state and updates the screen.
+---
 
-## Accessibility notes
+## ⚠️ Manual steps you must do
 
-- All interactive controls are native `<button>`s → full Tab/Enter/Space support.
-- Focus moves to the new screen's heading (or first answer) on each transition.
-- `:focus-visible` shows a high-contrast outline; a skip link jumps to main content.
-- Correct/incorrect answers use **icon (✓/✗) + text + color** — never color alone.
-- Feedback lives in an `aria-live="polite"` region so screen readers announce it.
-- Respects `prefers-reduced-motion`.
+1. **Paste your MongoDB Atlas URI** into `server/.env` (`MONGO_URI=…`), then run
+   `npm run seed` once. Until you do, the app loads but shows a Hebrew “couldn’t load
+   questions” message (the `/api/questions` endpoint returns 503). `server/.env` is
+   git-ignored on purpose — never commit the connection string.
+   - In Atlas, also add your IP under **Network Access** (or `0.0.0.0/0` for dev) or the
+     connection will hang/fail.
 
-## Adding questions
+2. **About “localhost / 127.0.0.1 wasn’t working” — fixed.** The cause was that
+   **Python isn’t installed** on this machine (only the Windows Store alias), so the old
+   `python -m http.server` never started. The new stack uses Node/Vite instead — `npm run dev`
+   serves on `127.0.0.1:5173`. No Python needed. (If you ever want Python too, install it from
+   python.org and untick the Store alias under *Settings → Apps → Advanced app settings →
+   App execution aliases*.)
 
-Append objects to `QUESTIONS` in `js/data/questions.js`:
+3. **Windows Application Control note (already worked around).** This machine’s Application
+   Control / Smart App Control policy **blocks unsigned native `.node` binaries**, which broke
+   the default Vite 8 (rolldown) and Vite 6 (native Rollup) bundlers (`ERR_DLOPEN_FAILED`).
+   The client is pinned to **Vite 6** with an npm `override` swapping Rollup for its pure-WASM
+   build (`@rollup/wasm-node`) — WASM loads through JS, so the policy doesn’t block it, and both
+   `npm run dev` and `npm run build` work. If you later move to a machine without that policy,
+   you can remove the `overrides` block in `client/package.json` and reinstall.
 
-```js
-{
-  id: "ai-easy-06",
-  category: "ai",            // ai | sports | movies | history
-  difficulty: "easy",        // easy | medium | hard
-  question: "…",
-  choices: ["A", "B", "C", "D"],
-  correctIndex: 0,            // index of the correct choice
-  explanation: "…",
-}
-```
+---
 
-Counts shown on the category/difficulty cards update automatically.
+## API
+- `GET /api/health` → `{ status, db }`
+- `GET /api/meta` → `{ categories, difficulties }` (works without the DB)
+- `GET /api/questions?categories=ai,history&difficulty=medium` → matching questions (needs DB + seed)
 
-## Possible future expansions
-
-Per-question timer, persistent high scores (`localStorage`), a "mixed" mode across
-categories, API-sourced questions, an end-of-game answer review screen, sound effects,
-themes, and per-render answer-order shuffling.
+## Adding / editing questions
+Questions live in `server/src/data/questions.ts` (typed). Edit there, then re-run
+`npm run seed`. Each question: `id`, `category`, `difficulty`, `question`, `choices` (4),
+`correctIndex`, `explanation`, and optional `learnMore { title, text }`.
