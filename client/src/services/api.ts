@@ -1,39 +1,32 @@
 import type { Category, Difficulty, Question } from "../types";
+import { CATEGORIES, DIFFICULTIES, QUESTIONS } from "../data/questions";
 
-const API_URL = import.meta.env.VITE_API_URL || "/api";
+/**
+ * Data access for the trivia game.
+ *
+ * The full question bank is embedded in the client (see ../data/questions.ts),
+ * so the app needs no database and no backend at runtime. These functions keep
+ * their original async signatures so the rest of the app is unchanged — they
+ * just resolve from the in-memory bank instead of calling the network.
+ */
 
-/** Fetch category + difficulty metadata from the server. */
+/** Category + difficulty metadata. */
 export async function fetchMeta(): Promise<{
   categories: Category[];
   difficulties: Difficulty[];
 }> {
-  const res = await fetch(`${API_URL}/meta`);
-  if (!res.ok) throw new Error(`meta request failed (${res.status})`);
-  return res.json();
+  return { categories: CATEGORIES, difficulties: DIFFICULTIES };
 }
 
-/**
- * Fetch questions for the given categories + difficulty from the server.
- * Throws with the server's error message (e.g. DB not connected / not seeded).
- */
+/** Questions for the given categories + difficulty, from the embedded bank. */
 export async function fetchQuestions(
   categories: string[],
   difficulty: string
 ): Promise<Question[]> {
-  const params = new URLSearchParams({
-    categories: categories.join(","),
-    difficulty,
-  });
-  const res = await fetch(`${API_URL}/questions?${params.toString()}`);
-  if (!res.ok) {
-    let message = `questions request failed (${res.status})`;
-    try {
-      const body = await res.json();
-      if (body?.error) message = body.error;
-    } catch {
-      /* ignore parse errors */
-    }
-    throw new Error(message);
-  }
-  return res.json();
+  const cats = categories.map((c) => c.trim()).filter(Boolean);
+  return QUESTIONS.filter(
+    (q) =>
+      (cats.length === 0 || cats.includes(q.category)) &&
+      (!difficulty || q.difficulty === difficulty)
+  );
 }
