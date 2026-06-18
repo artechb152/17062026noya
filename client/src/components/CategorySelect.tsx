@@ -1,4 +1,5 @@
 import { useAutoFocus } from "../hooks/useAutoFocus";
+import { CategoryIcon } from "./CategoryIcon";
 import type { Category } from "../types";
 
 interface Props {
@@ -7,10 +8,11 @@ interface Props {
   onToggle: (id: string) => void;
   onToggleAll: () => void;
   onContinue: () => void;
+  onHome: () => void;
 }
 
 /** Multi-select category screen. */
-export function CategorySelect({ categories, selected, onToggle, onToggleAll, onContinue }: Props) {
+export function CategorySelect({ categories, selected, onToggle, onToggleAll, onContinue, onHome }: Props) {
   const heading = useAutoFocus<HTMLHeadingElement>();
   const allSelected = categories.length > 0 && categories.every((c) => selected.includes(c.id));
 
@@ -47,9 +49,9 @@ export function CategorySelect({ categories, selected, onToggle, onToggleAll, on
                 aria-label={cat.label}
                 onClick={() => onToggle(cat.id)}
               >
-                <span className="icon" aria-hidden="true">{cat.icon}</span>
+                <span className="icon" aria-hidden="true"><CategoryIcon id={cat.id} /></span>
                 <span className="label">{cat.label}</span>
-                <span className="select-badge" aria-hidden="true">✓</span>
+                <span className="select-badge" aria-hidden="true" />
               </button>
             </li>
           );
@@ -64,6 +66,10 @@ export function CategorySelect({ categories, selected, onToggle, onToggleAll, on
         onClick={onContinue}
       >
         המשך
+      </button>
+
+      <button className="btn btn-ghost btn-home" type="button" onClick={onHome}>
+        🏠 חזרה למסך הבית
       </button>
     </section>
   );

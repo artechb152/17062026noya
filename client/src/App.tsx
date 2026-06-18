@@ -99,7 +99,13 @@ export default function App() {
     return (
       <Shell>
         <section className="screen card hero" aria-labelledby="err-title">
-          <div className="hero-badge" aria-hidden="true">⚠️</div>
+          <div className="emblem-line" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M24 7 L44 41 H4 Z" />
+              <line x1="24" y1="20" x2="24" y2="30" />
+              <circle cx="24" cy="35" r="1.6" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
           <h1 id="err-title">שגיאת חיבור</h1>
           <p className="lead">{metaError}</p>
           <button className="btn btn-primary" type="button" onClick={loadMeta}>נסו שוב</button>
@@ -112,14 +118,20 @@ export default function App() {
   if (state.loading) {
     screen = (
       <section className="screen card hero" aria-labelledby="loading-title">
-        <div className="hero-badge" aria-hidden="true">⏳</div>
+        <div className="spinner" aria-hidden="true" />
         <h1 id="loading-title">טוען שאלות…</h1>
       </section>
     );
   } else if (state.error) {
     screen = (
       <section className="screen card hero" aria-labelledby="qerr-title">
-        <div className="hero-badge" aria-hidden="true">⚠️</div>
+        <div className="emblem-line" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M24 7 L44 41 H4 Z" />
+            <line x1="24" y1="20" x2="24" y2="30" />
+            <circle cx="24" cy="35" r="1.6" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
         <h1 id="qerr-title">לא ניתן לטעון שאלות</h1>
         <p className="lead">{state.error}</p>
         <button className="btn btn-primary" type="button" onClick={beginQuiz}>נסו שוב</button>
@@ -145,6 +157,11 @@ export default function App() {
             onToggle={(id) => dispatch({ type: "TOGGLE_CATEGORY", id })}
             onToggleAll={toggleAll}
             onContinue={() => dispatch({ type: "GO", screen: "difficulty" })}
+            onHome={() => {
+              // Return to a fresh welcome screen (clear any category selection).
+              dispatch({ type: "SET_CATEGORIES", ids: [] });
+              dispatch({ type: "GO", screen: "welcome" });
+            }}
           />
         );
         break;
@@ -169,9 +186,11 @@ export default function App() {
         break;
       case "quiz": {
         const last = state.answers[state.answers.length - 1];
+        const current = state.questions[state.currentIndex];
+        const catLabel = categories.find((c) => c.id === current?.category)?.label ?? "";
         screen = (
           <Quiz
-            question={state.questions[state.currentIndex]}
+            question={current}
             questionNumber={state.currentIndex + 1}
             total={state.questions.length}
             score={state.score}
@@ -179,6 +198,7 @@ export default function App() {
             chosenIndex={state.answered ? last?.chosenIndex ?? null : null}
             isTimed={state.selectedMode === MODES.TIMED}
             timeLeft={timeLeft}
+            categoryLabel={catLabel}
             onAnswer={handleAnswer}
             onNext={() => dispatch({ type: "NEXT" })}
           />
@@ -199,13 +219,26 @@ export default function App() {
     }
   }
 
-  return <Shell>{screen}</Shell>;
+  const wide = state.screen === "quiz" && !state.loading && !state.error;
+  const bleed = (state.screen === "welcome" || state.screen === "results") && !state.loading && !state.error;
+  const quizTheme = wide ? state.questions[state.currentIndex]?.category : undefined;
+  return <Shell wide={wide} bleed={bleed} theme={quizTheme}>{screen}</Shell>;
 }
 
 /** Page chrome shared by every screen (header, background, main landmark). */
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({
+  children,
+  wide = false,
+  bleed = false,
+  theme,
+}: {
+  children: React.ReactNode;
+  wide?: boolean;
+  bleed?: boolean;
+  theme?: string;
+}) {
   return (
-    <>
+    <div className={`app-shell${wide ? " is-quiz" : ""}${theme ? ` theme-${theme}` : ""}`}>
       <a className="skip-link" href="#main">דלגו לתוכן הראשי</a>
       <div className="bg-decor" aria-hidden="true">
         <span className="blob blob-1" />
@@ -213,9 +246,9 @@ function Shell({ children }: { children: React.ReactNode }) {
         <span className="blob blob-3" />
       </div>
       <header className="app-header">
-        <p className="brand" aria-hidden="true"><span className="brand-mark">🧠</span> טריוויה קווסט</p>
+        <p className="brand" aria-hidden="true">טריוויה קווסט</p>
       </header>
-      <main id="main" className="app-main">{children}</main>
-    </>
+      <main id="main" className={`app-main${wide ? " app-main--wide" : ""}${bleed ? " is-stage" : ""}`}>{children}</main>
+    </div>
   );
 }

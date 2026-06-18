@@ -1,15 +1,22 @@
 import { useAutoFocus } from "../hooks/useAutoFocus";
+import { Boxes } from "@/components/ui/background-boxes";
 
 interface Props {
   onStart: () => void;
 }
 
-/** Welcome screen: title, instructions, and the start button. */
+/** Welcome screen: animated boxes background + title, instructions, start button. */
 export function Welcome({ onStart }: Props) {
   const heading = useAutoFocus<HTMLHeadingElement>();
   return (
-    <section className="screen card hero" aria-labelledby="welcome-title">
-      <div className="hero-badge" aria-hidden="true">🎯</div>
+    <section className="screen stage-screen" aria-labelledby="welcome-title">
+      {/* Full-screen animated interactive grid background (hover to light it up) */}
+      <div className="stage-boxes bg-boxes-wrap" aria-hidden="true">
+        <Boxes />
+      </div>
+      <div className="stage-mask" aria-hidden="true" />
+
+      <div className="stage-inner hero">
       <h1 id="welcome-title" ref={heading} tabIndex={-1}>טריוויה קווסט</h1>
       <p className="lead">
         בחנו את הידע שלכם בתחומי בינה מלאכותית, ספורט, סרטים וטלוויזיה, והיסטוריה.
@@ -26,6 +33,7 @@ export function Welcome({ onStart }: Props) {
       <button className="btn btn-primary btn-lg" type="button" onClick={onStart}>
         התחילו לשחק
       </button>
+      </div>
     </section>
   );
 }

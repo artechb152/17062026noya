@@ -173,6 +173,9 @@ h2.subhead { font-size: 1.2rem; font-weight: 700; margin: 1.75rem 0 0.75rem; }
 .btn-back { margin-top: 1.75rem; }
 .btn-back::before { content: "→"; margin-inline-end: 0.5rem; font-weight: 800; }
 
+/* "Back to home" — own line, content width, aligned to inline-start (right in RTL) */
+.btn-home { display: block; width: fit-content; margin-top: 0.9rem; }
+
 .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
 .btn:disabled:hover { transform: none; }
 
@@ -500,7 +503,6 @@ h2.subhead { font-size: 1.2rem; font-weight: 700; margin: 1.75rem 0 0.75rem; }
   font-weight: 800;
   color: var(--primary);
 }
-.learn-more-title::before { content: "💡 "; }
 .learn-more-text { margin: 0; color: var(--text); line-height: 1.7; }
 
 #btn-next { margin-top: 1.5rem; }

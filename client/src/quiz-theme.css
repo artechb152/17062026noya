@@ -1,0 +1,422 @@
+/* ============================================================
+   QUESTION SCREEN — four premium themed "worlds"
+   Variable-driven: each .theme-* sets the palette; the layout
+   and components are identical. Loaded after styles.css so it
+   styles ONLY the quiz screen. No game logic touched.
+   ============================================================ */
+
+/* Wider canvas on large (1920-class) displays. */
+.app-main--wide { max-width: 1180px; }
+
+/* Page backdrop adapts to the active category world. */
+.app-shell.is-quiz { min-height: 100vh; }
+.app-shell.is-quiz .bg-decor { display: none; }
+.app-shell.is-quiz.theme-ai      { background: radial-gradient(90% 70% at 50% -10%, #102544, #060d1c 60%); }
+.app-shell.is-quiz.theme-sports   { background: radial-gradient(90% 70% at 50% -10%, #0e3328, #04100b 60%); }
+.app-shell.is-quiz.theme-movies   { background: radial-gradient(90% 70% at 50% -10%, #341320, #0a0306 60%); }
+.app-shell.is-quiz.theme-history  { background: radial-gradient(90% 70% at 50% -10%, #f3ead2, #cbb083 60%); }
+.app-shell.is-quiz .brand { background: none; }
+.app-shell.is-quiz.theme-ai .brand,
+.app-shell.is-quiz.theme-sports .brand,
+.app-shell.is-quiz.theme-movies .brand { -webkit-text-fill-color: #e7d8b0; color: #e7d8b0; }
+.app-shell.is-quiz.theme-history .brand { -webkit-text-fill-color: #6b531f; color: #6b531f; }
+
+/* ── Base panel (consumes theme variables; AI-ish defaults) ── */
+.quiz-screen {
+  --accent: #3f8efc;
+  --accent-2: #5fd0e6;
+  --fg: #eaf3ff;
+  --fg-soft: #9bb6d6;
+  --card: rgba(255, 255, 255, 0.06);
+  --card-2: rgba(255, 255, 255, 0.025);
+  --card-fg: #eef5ff;
+  --card-border: rgba(120, 180, 230, 0.22);
+  --good: #34c08a;
+  --bad: #e0796d;
+  --good-bg: rgba(52, 192, 138, 0.18);
+  --bad-bg: rgba(224, 121, 109, 0.18);
+  --page-1: #0c1f3a;
+  --page-2: #070f1f;
+  --glass: blur(8px);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: clamp(1.5rem, 2.4vw, 2.75rem);
+  color: var(--fg);
+  border: 1px solid var(--card-border);
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent 60%),
+    linear-gradient(160deg, var(--page-1), var(--page-2));
+  box-shadow: 0 30px 70px -36px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Category motif (static) and a slow ambient sheen (animated). */
+.quiz-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0.45;
+}
+.quiz-screen::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(40% 40% at 28% 18%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%);
+  animation: qbreathe 12s ease-in-out infinite;
+}
+@keyframes qbreathe {
+  0%, 100% { opacity: 0.5;  transform: translate(0, 0); }
+  50%      { opacity: 0.95; transform: translate(6%, 4%); }
+}
+
+/* Slow floating particles. */
+.quiz-screen .ambient { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.quiz-screen .particle {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.28;
+  filter: blur(0.5px);
+  animation: qdrift 10s ease-in-out infinite;
+}
+.quiz-screen .particle.p1 { width: 14px; height: 14px; inset-inline-start: 9%;  top: 26%; }
+.quiz-screen .particle.p2 { width: 9px;  height: 9px;  inset-inline-start: 27%; top: 72%; animation-delay: -4s; }
+.quiz-screen .particle.p3 { width: 7px;  height: 7px;  inset-inline-start: 61%; top: 18%; animation-delay: -8s; }
+.quiz-screen .particle.p4 { width: 12px; height: 12px; inset-inline-start: 83%; top: 58%; animation-delay: -12s; }
+.quiz-screen .particle.p5 { width: 8px;  height: 8px;  inset-inline-start: 47%; top: 50%; animation-delay: -6s; }
+@keyframes qdrift {
+  0%, 100% { transform: translate(0, 0); opacity: 0.16; }
+  50%      { transform: translate(24px, -46px); opacity: 0.42; }
+}
+
+/* ── Top bar (HUD) ── */
+.quiz-screen .quiz-status { align-items: center; }
+.quiz-screen .hud-left { display: flex; align-items: center; gap: 0.6rem; }
+.quiz-screen .progress-text { color: var(--fg-soft); font-weight: 600; }
+.quiz-screen .mode-chip,
+.quiz-screen .score-text {
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--card-border);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.quiz-screen .score-text { color: var(--fg); }
+.quiz-screen .mode-chip { color: var(--fg-soft); }
+.quiz-screen .mode-chip::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-inline-end: 0.45rem;
+  vertical-align: middle;
+}
+
+.quiz-screen .progress-bar {
+  height: 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fg) 16%, transparent);
+  margin: 0 0 1.4rem;
+}
+.quiz-screen .progress-bar::-webkit-progress-bar { background: transparent; }
+.quiz-screen .progress-bar::-webkit-progress-value { background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 4px; }
+.quiz-screen .progress-bar::-moz-progress-bar { background: var(--accent); }
+
+/* Timer */
+.quiz-screen .timer { background: color-mix(in srgb, var(--fg) 7%, transparent); border: 1px solid var(--card-border); border-radius: 12px; }
+.quiz-screen .timer-label { color: var(--fg-soft); }
+.quiz-screen .timer-value { color: var(--fg); }
+.quiz-screen .timer-track { background: color-mix(in srgb, var(--fg) 14%, transparent); }
+.quiz-screen .timer-fill { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.quiz-screen .timer.is-urgent { border-color: rgba(224, 121, 109, 0.6); background: rgba(224, 121, 109, 0.14); }
+.quiz-screen .timer.is-urgent .timer-value { color: #f0b9b2; }
+.quiz-screen .timer.is-urgent .timer-fill { background: linear-gradient(90deg, #e0796d, #b3463c); }
+
+/* ── Question panel ── */
+.question-card {
+  position: relative;
+  margin: 1.3rem auto 1.6rem;
+  max-width: 1000px;
+  background: linear-gradient(180deg, var(--card), var(--card-2));
+  color: var(--card-fg);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: clamp(1.5rem, 2.6vw, 2.5rem);
+  text-align: start;
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+  box-shadow: 0 22px 50px -30px rgba(0, 0, 0, 0.7);
+}
+.question-card::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+.question-eyebrow {
+  display: block;
+  font-family: "Rubik", sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  margin-bottom: 0.65rem;
+}
+.quiz-screen .question-text {
+  font-family: "Frank Ruhl Libre", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  color: var(--card-fg);
+  margin: 0;
+  font-size: clamp(1.5rem, 2.7vw, 2.1rem);
+  line-height: 1.5;
+}
+
+/* ── Answers: 2×2 large cards ── */
+.quiz-screen .answer-list { gap: 1rem; max-width: 1000px; margin-inline: auto; }
+@media (min-width: 760px) {
+  .quiz-screen .answer-list { grid-template-columns: 1fr 1fr; gap: 1.15rem; }
+}
+.quiz-screen .answer-btn {
+  background: linear-gradient(180deg, var(--card), var(--card-2));
+  color: var(--card-fg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 1.2rem 1.3rem;
+  min-height: 84px;
+  font-weight: 600;
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+  transition: transform 0.15s ease, border-color 0.18s ease, box-shadow 0.2s ease, background 0.18s ease;
+}
+.quiz-screen .answer-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  /* subtle accent-tinted hover (NOT white) so the answer text stays readable */
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--card-fg);
+  box-shadow: 0 16px 32px -22px rgba(0, 0, 0, 0.75), 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.quiz-screen .answer-btn .key {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  font-family: "Frank Ruhl Libre", serif;
+  font-weight: 700;
+}
+.quiz-screen .answer-btn .text { font-size: 1.1rem; }
+.quiz-screen .answer-btn.is-correct { border-color: var(--good); background: var(--good-bg); }
+.quiz-screen .answer-btn.is-correct .key { background: var(--good); color: #04140d; border-color: var(--good); }
+.quiz-screen .answer-btn.is-incorrect { border-color: var(--bad); background: var(--bad-bg); }
+.quiz-screen .answer-btn.is-incorrect .key { background: var(--bad); color: #1f0705; border-color: var(--bad); }
+
+/* Non-emoji correct/incorrect cues drawn in CSS (keeps an icon cue, not color-only). */
+.quiz-screen .answer-btn .marker { position: relative; width: 20px; height: 20px; flex: none; margin-inline-start: auto; }
+.quiz-screen .answer-btn.is-correct .marker::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  inset-inline-start: 7px;
+  width: 6px;
+  height: 12px;
+  border: solid var(--good);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+.quiz-screen .answer-btn.is-incorrect .marker::before,
+.quiz-screen .answer-btn.is-incorrect .marker::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  inset-inline-start: 1px;
+  width: 18px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--bad);
+}
+.quiz-screen .answer-btn.is-incorrect .marker::before { transform: rotate(45deg); }
+.quiz-screen .answer-btn.is-incorrect .marker::after { transform: rotate(-45deg); }
+
+/* ── Feedback ── */
+.quiz-screen .feedback {
+  max-width: 1000px;
+  margin: 1.5rem auto 0;
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+  border: 1px solid var(--card-border);
+  color: var(--fg);
+  border-radius: 12px;
+}
+.quiz-screen .feedback.correct { background: var(--good-bg); border-color: var(--good); }
+.quiz-screen .feedback.incorrect { background: var(--bad-bg); border-color: var(--bad); }
+.quiz-screen .feedback.correct .feedback-result { color: var(--good); }
+.quiz-screen .feedback.incorrect .feedback-result { color: var(--bad); }
+.quiz-screen .feedback-explanation { color: var(--fg); opacity: 0.92; }
+
+/* ── Learn more ── */
+.quiz-screen .learn-more { max-width: 1000px; margin: 1rem auto 0; }
+.quiz-screen .learn-more-toggle {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 9px;
+}
+.quiz-screen .learn-more-toggle:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); border-color: var(--accent); }
+.quiz-screen .learn-more-panel {
+  background: linear-gradient(180deg, var(--card), var(--card-2));
+  color: var(--card-fg);
+  border: 1px solid var(--card-border);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 12px;
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+}
+.quiz-screen .learn-more-title { color: var(--accent); }
+.quiz-screen .learn-more-text { color: var(--card-fg); }
+
+/* ── Next button ── */
+.quiz-screen #btn-next { display: block; margin: 1.6rem auto 0; }
+.quiz-screen .btn-primary {
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #000));
+  color: #fff;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, #000);
+  border-radius: 10px;
+  box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.7);
+  font-weight: 700;
+}
+.quiz-screen .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+/* ════════════ CATEGORY WORLDS ════════════ */
+
+/* 1 · AI — deep navy, electric blue, cyan, digital grid + neural glow. */
+.quiz-screen.theme-ai::before {
+  background:
+    radial-gradient(60% 50% at 80% 6%, rgba(63, 142, 252, 0.20), transparent 70%),
+    linear-gradient(rgba(120, 180, 230, 0.08) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(120, 180, 230, 0.08) 1px, transparent 1px) 0 0 / 44px 44px;
+  opacity: 0.5;
+}
+
+/* 2 · SPORTS — deep green + navy, gold, stadium light + field stripes. */
+.quiz-screen.theme-sports {
+  --accent: #d8b14a;
+  --accent-2: #f0d488;
+  --fg: #eef5ee;
+  --fg-soft: #a9c2b0;
+  --card-fg: #eef5ee;
+  --card-border: rgba(212, 177, 74, 0.22);
+  --page-1: #0c2a22;
+  --page-2: #06140f;
+}
+.quiz-screen.theme-sports::before {
+  background:
+    radial-gradient(60% 45% at 50% -8%, rgba(240, 212, 136, 0.22), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 2px, transparent 2px 88px),
+    linear-gradient(0deg, rgba(31, 122, 77, 0.28), transparent 55%);
+  opacity: 0.55;
+}
+
+/* 3 · MOVIES & TV — burgundy → black, gold/amber, spotlight + film + curtain. */
+.quiz-screen.theme-movies {
+  --accent: #d4af37;
+  --accent-2: #e6b15a;
+  --fg: #f4e9dc;
+  --fg-soft: #c4a98f;
+  --card-fg: #f6ecdf;
+  --card-border: rgba(212, 175, 55, 0.24);
+  --page-1: #2a0f17;
+  --page-2: #120407;
+}
+.quiz-screen.theme-movies::before {
+  background:
+    radial-gradient(45% 60% at 50% -12%, rgba(255, 221, 150, 0.22), transparent 62%),
+    repeating-linear-gradient(90deg, rgba(212, 175, 55, 0.10) 0 2px, transparent 2px 30px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0 5%, transparent 12% 88%, rgba(0, 0, 0, 0.5) 95%);
+  opacity: 0.6;
+}
+
+/* 4 · HISTORY — light museum world: ivory/beige, antique gold, brown. */
+.quiz-screen.theme-history {
+  --accent: #9c7b2e;
+  --accent-2: #c2a04e;
+  --fg: #3c2c18;
+  --fg-soft: #7a6750;
+  --card: #fffdf5;
+  --card-2: #f7efdd;
+  --card-fg: #33271a;
+  --card-border: rgba(60, 44, 24, 0.18);
+  --good: #2e8b6b;
+  --bad: #b3463c;
+  --good-bg: #e8f1e7;
+  --bad-bg: #f4e3df;
+  --page-1: #efe4cb;
+  --page-2: #dcc9a3;
+  --glass: none;
+  box-shadow: 0 30px 70px -40px rgba(60, 40, 15, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.quiz-screen.theme-history::before {
+  background:
+    radial-gradient(60% 50% at 82% 10%, rgba(156, 123, 46, 0.18), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(120, 90, 40, 0.06) 0 1px, transparent 1px 54px),
+    repeating-linear-gradient(90deg, rgba(120, 90, 40, 0.06) 0 1px, transparent 1px 54px);
+  opacity: 0.5;
+}
+.quiz-screen.theme-history .question-card,
+.quiz-screen.theme-history .answer-btn,
+.quiz-screen.theme-history .learn-more-panel { box-shadow: 0 16px 32px -26px rgba(60, 40, 15, 0.5); }
+.quiz-screen.theme-history .btn-primary { color: #2a1d0a; }
+
+/* ── Category motif layer (recognizable line-art, faint + slow motion) ── */
+.theme-decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  color: var(--accent);
+}
+/* Every motif gets a gentle but visible drift by default; spin/floaty/pulse add to it. */
+.theme-decor .decor { position: absolute; opacity: 0.22; animation: qsway 7s ease-in-out infinite; }
+.theme-decor.theme-history .decor { opacity: 0.26; }
+
+.theme-decor .pos-tl { top: 4%; inset-inline-start: 2.5%; }
+.theme-decor .pos-tr { top: 7%; inset-inline-end: 3%; }
+.theme-decor .pos-bl { bottom: 5%; inset-inline-start: 3%; }
+.theme-decor .pos-br { bottom: 4%; inset-inline-end: 3%; }
+.theme-decor .pos-ml { top: 40%; inset-inline-start: -2.5%; }
+.theme-decor .pos-mr { top: 38%; inset-inline-end: -2%; }
+.theme-decor .pos-top-center { top: -2%; inset-inline-start: calc(50% - 130px); }
+
+/* Desync the drift so motifs don't move in unison. */
+.theme-decor .pos-tr { animation-delay: -4s; }
+.theme-decor .pos-bl { animation-delay: -7s; }
+.theme-decor .pos-br { animation-delay: -2.5s; }
+.theme-decor .pos-ml { animation-delay: -9s; }
+.theme-decor .pos-top-center { animation-delay: -3s; }
+
+.theme-decor .spin { animation: dspin 26s linear infinite; transform-origin: 50% 50%; }
+.theme-decor .floaty { animation: dfloat 7s ease-in-out infinite; }
+.theme-decor .pulse .node { animation: dpulse 2.6s ease-in-out infinite; }
+@keyframes qsway {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50%      { transform: translate(18px, -24px) rotate(4deg); }
+}
+@keyframes dspin { to { transform: rotate(360deg); } }
+@keyframes dfloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-26px); } }
+@keyframes dpulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+/* Ambient decorative motion is intentionally kept ON even when the OS requests
+   reduced motion — it's purely decorative, slow and low-contrast. (Per request.)
+   The interface still avoids any motion that affects readability or layout. */

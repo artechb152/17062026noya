@@ -1,4 +1,9 @@
+import dns from "node:dns";
 import mongoose from "mongoose";
+
+// Some networks/VPNs refuse DNS SRV queries (mongodb+srv://) — route DNS to
+// public resolvers so the Atlas SRV lookup succeeds.
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 /** True once a successful Mongoose connection has been established. */
 export let dbReady = false;

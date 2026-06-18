@@ -2,8 +2,13 @@
  * Seed script: wipes the questions collection and inserts the full bank.
  * Run with `npm run seed` after MONGO_URI is set in server/.env.
  */
+import dns from "node:dns";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
+
+// Some networks/VPNs refuse DNS SRV queries (mongodb+srv://) — route DNS to
+// public resolvers so the Atlas SRV lookup succeeds.
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
 import { Question } from "./models/Question";
 import { QUESTIONS } from "./data/questions";
 

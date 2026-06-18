@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tailwind border utilities need an explicit border-style because preflight
+   (which normally sets `border-style: solid` globally) is disabled. Scope it to
+   the boxes background so the rest of the app is untouched. */
+.bg-boxes-wrap,
+.bg-boxes-wrap * {
+  border-style: solid;
+}

@@ -26,7 +26,7 @@ export function performanceMessage(rate: number): string {
   if (rate >= 90) return "מצוין! אתם אלופי הטריוויה. 🏆";
   if (rate >= 70) return "כל הכבוד! ידע מרשים ביותר. 🎉";
   if (rate >= 50) return "לא רע! מאמץ יפה. 👍";
-  return "המשיכו להתאמן — אתם בדרך הנכונה! 💪";
+  return "המשיכו להתאמן, אתם בדרך הנכונה!";
 }
 
 export interface Stats {

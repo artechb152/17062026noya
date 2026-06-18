@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Question } from "../types";
 import { TIMER_SECONDS } from "../game/quiz";
+import { ThemeDecor } from "./ThemeDecor";
 
 interface Props {
   question: Question;
@@ -11,6 +12,7 @@ interface Props {
   chosenIndex: number | null;
   isTimed: boolean;
   timeLeft: number;
+  categoryLabel: string;
   onAnswer: (index: number) => void;
   onNext: () => void;
 }
@@ -27,6 +29,7 @@ export function Quiz({
   chosenIndex,
   isTimed,
   timeLeft,
+  categoryLabel,
   onAnswer,
   onNext,
 }: Props) {
@@ -50,12 +53,25 @@ export function Quiz({
   const isCorrect = chosenIndex === correctIndex;
 
   return (
-    <section className="screen card" aria-labelledby="quiz-title">
+    <section className={`screen quiz-screen theme-${question.category}`} aria-labelledby="quiz-title">
+      {/* Decorative, category-themed motifs + ambient particles (non-interactive). */}
+      <ThemeDecor category={question.category} />
+      <div className="ambient" aria-hidden="true">
+        <span className="particle p1" />
+        <span className="particle p2" />
+        <span className="particle p3" />
+        <span className="particle p4" />
+        <span className="particle p5" />
+      </div>
+
       <h1 id="quiz-title" className="visually-hidden">משחק בעיצומו</h1>
 
       <div className="quiz-status">
         <p className="progress-text">שאלה {questionNumber} מתוך {total}</p>
-        <p className="score-text">ניקוד: {score}</p>
+        <div className="hud-left">
+          <span className="mode-chip">{isTimed ? "מרוץ נגד השעון" : "מצב קלאסי"}</span>
+          <span className="score-text">ניקוד: {score}</span>
+        </div>
       </div>
       <progress className="progress-bar" value={questionNumber - 1} max={total} aria-label="התקדמות במשחק" />
 
@@ -78,21 +94,21 @@ export function Quiz({
         </div>
       )}
 
-      <h2 className="question-text">{question.question}</h2>
+      <div className="question-card">
+        <span className="question-eyebrow" aria-hidden="true">{categoryLabel} · שאלה {questionNumber}</span>
+        <h2 className="question-text">{question.question}</h2>
+      </div>
 
       <ul className="answer-list" role="list">
         {question.choices.map((choice, index) => {
           let cls = "answer-btn";
-          let marker = "";
           let ariaLabel = choice;
           if (answered) {
             if (index === correctIndex) {
               cls += " is-correct";
-              marker = "✓";
               ariaLabel = `${choice} — תשובה נכונה`;
             } else if (index === chosenIndex) {
               cls += " is-incorrect";
-              marker = "✗";
               ariaLabel = `${choice} — התשובה שלך, שגויה`;
             }
           }
@@ -108,7 +124,7 @@ export function Quiz({
               >
                 <span className="key" aria-hidden="true">{ANSWER_KEYS[index] || ""}</span>
                 <span className="text">{choice}</span>
-                <span className="marker" aria-hidden="true">{marker}</span>
+                <span className="marker" aria-hidden="true" />
               </button>
             </li>
           );
@@ -119,10 +135,10 @@ export function Quiz({
         <div className={`feedback ${isCorrect ? "correct" : "incorrect"}`} role="status" aria-live="polite">
           <p className="feedback-result">
             {chosenIndex === null
-              ? `⏱ הזמן נגמר! התשובה הנכונה היא "${question.choices[correctIndex]}".`
+              ? `הזמן נגמר! התשובה הנכונה היא "${question.choices[correctIndex]}".`
               : isCorrect
-                ? "✓ נכון!"
-                : `✗ טעות. התשובה הנכונה היא "${question.choices[correctIndex]}".`}
+                ? "נכון!"
+                : `טעות. התשובה הנכונה היא "${question.choices[correctIndex]}".`}
           </p>
           <p className="feedback-explanation">{question.explanation}</p>
         </div>
@@ -137,7 +153,7 @@ export function Quiz({
             aria-controls="learn-more-panel"
             onClick={() => setLearnOpen((v) => !v)}
           >
-            <span aria-hidden="true">📚</span> למידע נוסף
+למידע נוסף
           </button>
           {learnOpen && (
             <div id="learn-more-panel" className="learn-more-panel" role="region" aria-label="מידע נוסף">

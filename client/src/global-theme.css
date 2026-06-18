@@ -1,0 +1,272 @@
+/* ============================================================
+   GLOBAL PREMIUM THEME
+   Unifies every screen (welcome, category, difficulty, mode,
+   results, loading, error) with the question screen's look:
+   deep navy backdrop · dark-glass panels · gold accents ·
+   Frank Ruhl Libre headings · no emoji.
+   Loaded AFTER styles.css and BEFORE quiz-theme.css, so the
+   per-category question worlds still take precedence.
+   Visual only — no logic/flow/data changes.
+   ============================================================ */
+
+:root {
+  /* Premium palette (overrides the old purple/pink) */
+  --primary: #c9a24c;
+  --primary-hover: #e7d09a;
+  --primary-2: #e7d09a;
+  --primary-grad: linear-gradient(135deg, #cda64e, #a8842c);
+  --text: #eef2f8;
+  --text-muted: #9fb0c8;
+  --focus: #e7d09a;
+
+  --gold: #c9a24c;
+  --gold-soft: #e7d09a;
+  --panel: rgba(255, 255, 255, 0.05);
+  --panel-2: rgba(255, 255, 255, 0.025);
+  --panel-border: rgba(201, 162, 76, 0.22);
+
+  /* Refined, no-neon category + difficulty accents */
+  --cat-ai: #4f93a8;
+  --cat-sports: #3f8e6a;
+  --cat-movies: #c0883e;
+  --cat-history: #c9a24c;
+  --diff-easy: #3f8e6a;
+  --diff-medium: #c9a24c;
+  --diff-hard: #b3463c;
+}
+
+/* Page backdrop → deep navy (the quiz screen overrides this per category). */
+body {
+  color: var(--text);
+  background: radial-gradient(90% 75% at 50% -10%, #16294a, #0b1730 55%, #070f1f);
+  background-attachment: fixed;
+}
+
+/* Ambient blobs → subtle navy/gold glows instead of purple/pink. */
+.blob-1 { background: #28406e; opacity: 0.5; }
+.blob-2 { background: #6a5a2e; opacity: 0.4; }
+.blob-3 { background: #1d3358; opacity: 0.5; }
+
+/* Header brand → solid gold; drop the emoji mark. */
+.brand { background: none; -webkit-text-fill-color: #e7d09a; color: #e7d09a; }
+.brand-mark { display: none; }
+
+/* Headings → elegant serif, ivory. */
+h1 {
+  font-family: "Frank Ruhl Libre", Georgia, "Times New Roman", serif;
+  background: none;
+  -webkit-text-fill-color: initial;
+  color: #f4ecd8;
+}
+.hero h1 { background: none; -webkit-text-fill-color: initial; color: #f4ecd8; }
+h2.subhead { color: var(--gold-soft); }
+.lead { color: var(--text-muted); }
+.instructions li::marker { color: var(--gold); }
+
+/* Panels (welcome / results / loading / error) → dark glass with gold hairline. */
+.card {
+  background: linear-gradient(160deg, var(--panel), var(--panel-2));
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 30px 70px -36px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--text);
+}
+
+/* Remove the emoji "hero badge"; replace with a slim gold rule under the title. */
+.hero-badge { display: none; }
+.hero h1 {
+  position: relative;
+  padding-bottom: 0.7rem;
+}
+.hero h1::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 3px;
+  margin: 0.8rem auto 0;
+  background: var(--gold);
+  border-radius: 2px;
+}
+
+/* Buttons → solid gold primary, outlined-gold ghost. */
+.btn-primary {
+  background: var(--gold);
+  color: #14213d;
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, #000);
+  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.7);
+}
+.btn-primary:hover { background: var(--gold-soft); }
+.btn-ghost {
+  background: transparent;
+  color: var(--gold-soft);
+  border: 1px solid var(--panel-border);
+}
+.btn-ghost:hover { background: rgba(201, 162, 76, 0.12); border-color: var(--gold); }
+
+/* Choice cards (category / difficulty / mode) → dark glass, accent edge. */
+.choice-card {
+  background: linear-gradient(160deg, var(--panel), var(--panel-2));
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 18px 40px -30px rgba(0, 0, 0, 0.8);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.choice-card .label { color: #f4ecd8; }
+.choice-card .meta { color: var(--text-muted); font-weight: 500; }
+.choice-card:disabled { opacity: 0.4; }
+.choice-card::before { display: none; }          /* remove the side accent stripe */
+
+/* Designed icon (SVG) inside a soft accent-tinted tile. */
+.choice-card .icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--accent, var(--gold)) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent, var(--gold)) 30%, transparent);
+  color: var(--accent, var(--gold));
+}
+.choice-card .icon svg { width: 28px; height: 28px; }
+
+/* Subtle 3D depth: cards lift toward the viewer on hover. */
+.card-grid { perspective: 1100px; }
+.choice-card { transform-style: preserve-3d; transition: transform 0.22s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease; }
+.choice-card:hover {
+  border-color: var(--accent, var(--gold));
+  background: rgba(255, 255, 255, 0.07);
+  transform: translateY(-5px) rotateX(5deg) scale(1.015);
+  box-shadow: 0 28px 50px -28px rgba(0, 0, 0, 0.85);
+}
+.choice-card:hover .icon { color: var(--gold-soft); border-color: color-mix(in srgb, var(--accent, var(--gold)) 55%, transparent); }
+.choice-card.is-selected {
+  border-color: var(--accent, var(--gold));
+  background: rgba(201, 162, 76, 0.12);
+}
+
+/* Selected indicator → CSS-drawn check (no ✓ emoji). */
+.choice-card .select-badge {
+  background: transparent;
+  font-size: 0;                                  /* hide the ✓ glyph; draw instead */
+  position: relative;
+  width: 22px;
+  height: 22px;
+}
+.choice-card .select-badge::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 8px;
+  width: 7px;
+  height: 13px;
+  border: solid var(--accent, var(--gold));
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+  opacity: 0;
+}
+.choice-card.is-selected .select-badge::before { opacity: 1; }
+
+/* Category multi-select toolbar */
+.category-count { color: var(--text-muted); }
+
+/* Results stats → dark glass cards, gold serif numbers. */
+.results-message { color: #f4ecd8; }
+.stats-title { color: var(--gold-soft); }
+.results-stats .stat {
+  background: linear-gradient(160deg, var(--panel), var(--panel-2));
+  border: 1px solid var(--panel-border);
+}
+.results-stats dt { color: var(--text-muted); }
+.results-stats dd {
+  background: none;
+  -webkit-text-fill-color: initial;
+  color: var(--gold-soft);
+  font-family: "Frank Ruhl Libre", Georgia, serif;
+}
+.perf-stat::before { background: var(--gold); }
+
+/* Skip link stays gold-on-navy and readable. */
+.skip-link { background: var(--gold); color: #14213d; }
+
+/* Headings receive programmatic focus on each screen change (for screen
+   readers). They are not interactive, so suppress the visible focus ring
+   — it otherwise draws a box around the title. Interactive controls keep
+   their focus ring. */
+h1[tabindex]:focus,
+h1[tabindex]:focus-visible { outline: none; }
+
+/* ── Emblems that replace the emoji "hero badges" ── */
+
+/* Line-art emblem (results / error screens) */
+.emblem-line {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 1.1rem;
+  border-radius: 50%;
+  color: var(--gold);
+  border: 1px solid var(--panel-border);
+  background: radial-gradient(circle at 50% 35%, rgba(201, 162, 76, 0.12), transparent 70%);
+}
+.emblem-line svg { width: 46px; height: 46px; }
+
+/* Loading spinner — a slim gold arc */
+.spinner {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 1.2rem;
+  border-radius: 50%;
+  border: 3px solid rgba(201, 162, 76, 0.18);
+  border-top-color: var(--gold);
+  animation: spinner-rot 0.9s linear infinite;
+}
+@keyframes spinner-rot { to { transform: rotate(360deg); } }
+
+/* ── Full-bleed "stage" screens (home + results): animated boxes background ── */
+.app-main.is-stage { max-width: 100%; padding: 0; }
+.stage-screen {
+  position: relative;
+  overflow: hidden;
+  min-height: calc(100vh - 72px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1.25rem;
+}
+.stage-boxes {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /* Fade the grid at the top/bottom edges so there's no hard clip line. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 7%, #000 93%, transparent 100%);
+}
+.stage-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  /* boxes stay visible centrally, vignette toward the edges */
+  background: radial-gradient(58% 58% at 50% 45%, transparent 0%, rgba(7, 15, 31, 0.72) 100%);
+}
+/* Centered glass content panel floating over the full-screen grid */
+.stage-inner {
+  position: relative;
+  z-index: 2;
+  width: min(640px, 94%);
+  text-align: center;
+  padding: clamp(1.6rem, 3vw, 2.6rem);
+  border-radius: 24px;
+  background: rgba(11, 23, 48, 0.55);
+  border: none;
+  box-shadow: 0 30px 70px -34px rgba(0, 0, 0, 0.85);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+/* Results panel is a bit wider to fit the stats grids comfortably. */
+.stage-inner--wide { width: min(760px, 94%); }
+
